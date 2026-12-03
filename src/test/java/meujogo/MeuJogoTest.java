@@ -76,13 +76,19 @@ class MeuJogoTest {
         return tela;
     }
 
+    private boolean mostraCarga(MeuJogo jogo, int carga) {
+        return desenhar(jogo).textos.stream()
+                .anyMatch(texto -> texto.endsWith("CARGA: " + carga));
+    }
+
     private static class EntradaFake implements Entrada {
         private boolean atacar;
         private boolean reiniciar;
         private boolean esquerda;
+        private boolean direita;
 
         @Override public boolean esquerda() { return esquerda; }
-        @Override public boolean direita() { return false; }
+        @Override public boolean direita() { return direita; }
         @Override public boolean cima() { return false; }
         @Override public boolean baixo() { return false; }
         @Override public boolean acao() { return false; }
@@ -108,5 +114,21 @@ class MeuJogoTest {
         @Override public void texto(String texto, double x, double y, double escala, Cor cor) {
             textos.add(texto);
         }
+    }
+
+    @Test
+    void impedeNovoDisparoAntesDeUmSegundoEPermiteDispararDepois() {
+        MeuJogo jogo = new MeuJogo();
+        EntradaFake entrada = new EntradaFake();
+        entrada.atacar = true;
+        entrada.direita = true;
+
+        jogo.atualizar(0, entrada);
+        jogo.atualizar(0.5, entrada);
+        jogo.atualizar(0.49, entrada);
+        assertTrue(mostraCarga(jogo, 9));
+
+        jogo.atualizar(0.02, entrada);
+        assertTrue(mostraCarga(jogo, 8));
     }
 }

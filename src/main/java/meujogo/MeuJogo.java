@@ -17,6 +17,8 @@ public class MeuJogo implements Jogo {
     private final List<Obstaculo> obstaculos = new ArrayList<>();
     private final List<Projetil> projeteis = new ArrayList<>();
     private static final double ALCANCE_BOLA_DE_FOGO = 350;
+    private static final double INTERVALO_DISPARO = 1.0;
+    private double tempoRecarga;
 
     public MeuJogo() {
         obstaculos.add(new Pedra(460, 300, 60, 60));
@@ -37,19 +39,24 @@ public class MeuJogo implements Jogo {
             return;
         }
 
+        tempoRecarga = Math.max(0, tempoRecarga - segundos);
+
         int horizontal = 0;
         int vertical = 0;
         if (entrada.jogador1Esquerda()) { horizontal--; }
         if (entrada.jogador1Direita()) { horizontal++; }
         if (entrada.jogador1Baixo()) { vertical--; }
         if (entrada.jogador1Cima()) { vertical++; }
+
         jogador1.mover(horizontal, vertical, segundos, obstaculos);
         ninja.atualizar(segundos, jogador1, obstaculos);
+
         atualizarProjeteis(segundos);
+
         if (ninja.getVida() == 0) {
             projeteis.clear();
         }
-        if (entrada.confirmou()) {
+        if (entrada.confirmou() && tempoRecarga == 0) {
             double distancia = Math.hypot(
                     jogador1.getX() + jogador1.getTamanho() / 2
                             - ninja.getX() - ninja.getTamanho() / 2,
@@ -61,6 +68,7 @@ public class MeuJogo implements Jogo {
                             jogador1.getX() + jogador1.getTamanho() / 2,
                             jogador1.getY() + jogador1.getTamanho() / 2,
                             ninja, poderJogador1));
+                    tempoRecarga = INTERVALO_DISPARO;
                 }
             }
         }
@@ -107,5 +115,6 @@ public class MeuJogo implements Jogo {
         poderJogador1 = new BolaDeFogo();
         ninja = new Ninja("Inimigo", 600, 340);
         projeteis.clear();
+        tempoRecarga = 0;
     }
 }
